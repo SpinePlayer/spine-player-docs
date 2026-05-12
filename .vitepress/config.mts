@@ -125,7 +125,6 @@ export default defineConfig({
           text: '更新日志',
           items: [
             { text: '版本4.2.x', link: '/changelog/4.2.html' },
-            { text: '版本4.1.x', link: '/changelog/4.1.html' },
           ]
         }
       ]
