@@ -81,7 +81,7 @@ ISpineConfig['assets']: {
   skel: string;
   atlas: string;
   fileAlias?: Record<string, string>; // 文件别名，用于加载资源时替换文件路径，如：{ 'texture.png': 'http://xxx/texture.png' }，注意：此处要么不写，要么一定要写全atlas里用到的所有图片，且正确，否则会加载报错
-  textures?: Array<string>; // 需要额外加载的自定义纹理图片，可用于插槽图片替换，注意：纹理图的URL不会自动拼接basePath
+  textures?: Array<string | Record<string, string>>; // 需要额外加载的自定义纹理图片，可用于插槽图片替换，注意：纹理图的URL不会自动拼接basePath
 }
 ```
 
@@ -165,6 +165,10 @@ interface IBackground {
 ### `uniBlendMode` {#uniBlendMode}
 - **类型：`boolean`**
 - **描述：是否开启统一的标准混合模式，开启后有助于减少drawcall，但会相应的牺牲部分效果（因素材而异并不绝对，如：阴影），默认`false`**
+
+### `positionOffset` {#positionOffset}
+- **类型：`{ x?: string \| number; y?: string \| number }`**
+- **描述：动画在画布上的位置偏移，与 [ISpineConfig](./common-config.md) 中 `positionOffset` 一致。**
 
 
 

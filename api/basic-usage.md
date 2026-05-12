@@ -74,19 +74,23 @@ class TimeKeeper {
 ## 属性 {#attrs}
 
 ### `gl` {#gl}
-- **类型：`WebGLRenderingContext \| null`**
+- **类型：`WebGLRenderingContext | null`**
 - **描述：WebGL 渲染上下文，非 WebGL 模式下为 `null`**
 
 ### `htmlCanvas` {#htmlCanvas}
 - **类型：`HTMLCanvasElement`**
 - **描述：播放器使用的 Canvas 元素**
 
+### `dpr` {#dpr}
+- **类型：`number`**
+- **描述：当前画布设备像素比，默认 `window.devicePixelRatio`（或 `1`）。影响离屏画布分辨率与清晰度，可在性能与画质之间权衡。**
+
 ### `spineVersion` {#spineVersion}
 - **类型：`string`**
 - **描述：Spine 文件的版本**
 
 ### `spineBounds` {#spineBounds}
-- **类型：`IBound \| null`**
+- **类型：`IBound | null`**
 - **描述：Spine 动画的边界矩形**
 
 ### `spineEvents` {#spineEvents}
@@ -102,11 +106,11 @@ class TimeKeeper {
 - **描述：资源管理器实例**
 
 ### `animationState` {#animationState}
-- **类型：`AnimationState \| null`**
+- **类型：`AnimationState | null`**
 - **描述：动画状态机实例**
 
 ### `skeleton` {#skeleton}
-- **类型：`Skeleton \| null`**
+- **类型：`Skeleton | null`**
 - **描述：骨骼实例**
 
 ### `isLoaded` {#isLoaded}
@@ -116,6 +120,10 @@ class TimeKeeper {
 ### `isPaused` {#isPaused}
 - **类型：`boolean`**
 - **描述：动画是否处于暂停状态**
+
+### `isDisposed` {#isDisposed}
+- **类型：`boolean`**
+- **描述：实例是否已调用 `dispose` 完成销毁**
 
 
 ## 方法 {#methods}
@@ -137,6 +145,10 @@ interface ISpineConfig {
   renderFirstScreen?: boolean; // 是否渲染首屏，默认false，autoPlay为false时生效
   cleanAssetsCache?: boolean; // 是否清除上一个资源缓存，默认false
   uniBlendMode?: boolean; // 是否开启统一的标准混合模式，开启后有助于减少drawcall，但会相应的牺牲部分效果（因素材而异并不绝对，如：阴影），默认关闭
+  positionOffset?: {
+    x?: string | number; // 动画位置偏移 x，默认 0
+    y?: string | number; // 动画位置偏移 y，默认 0
+  };
   // 资源路径
   assets: {
     useKTX2?: boolean; // 是否使用ktx2纹理，默认false
@@ -144,7 +156,7 @@ interface ISpineConfig {
     skel: string;
     atlas: string;
     fileAlias?: Record<string, string>; // 文件别名，用于加载资源时替换文件路径，如：{ 'texture.png': 'http://xxx/texture.png' }，注意：此处要么不写，要么一定要写全atlas里用到的所有图片，且正确，否则会加载报错
-    textures?: Array<string>; // 需要额外加载的自定义纹理图片，可用于插槽图片替换，注意：纹理图的URL不会自动拼接basePath
+    textures?: Array<string | Record<string, string>>; // 需要额外加载的自定义纹理图片，可用于插槽图片替换，注意：纹理图的URL不会自动拼接basePath
   };
   // 回调函数--如需更多事件监听，请获取实例的animationState，并监听事件
   hooks?: {
@@ -159,6 +171,19 @@ interface ISpineConfig {
 }
 ```
 请参考 [ISpineConfig](./common-config.md)
+
+### `setDpr(dpr: number): number` {#setDpr}
+> 设置画布设备像素比（写入内部实例的 `dpr` 字段）。
+- **参数：**
+  - `dpr`: 建议大于 0；常用场景为根据机型或性能策略在 `devicePixelRatio` 基础上缩放。
+
+### `loadTexture(texture: string | Record<string, string>): Promise<void>` {#loadTexture}
+> 向资源管理器加载额外纹理（如插槽替换用图），内部会 `await assetManager.loadAll()`。
+- **参数：**
+  - `texture`: 单个纹理 URL，或 `{ [逻辑名]: url }` 形式的映射。
+
+### `removeTexture(textureKey: string): void` {#removeTexture}
+> 从资源管理器中移除指定 key 的纹理。
 
 ### `playAnimation(animationName: string, loop?: boolean, trackIndex?: number): void` {#playAnimation}
 > 播放指定的动画。
@@ -231,13 +256,13 @@ interface ISpineConfig {
   - 动画时长，单位秒
 
 ### `setAnimationName(animationName: string, loop?: boolean, trackIndex?: number): boolean` {#setAnimationName}
-> 设置指定的动画
+> 设置当前轨道动画（不自动处理暂停态下的启动逻辑；一般播放请用 `playAnimation`）。
 - **参数：**
   - `animationName`: 动画名称
   - `loop`: 是否循环
   - `trackIndex`: (可选): 动画轨道索引，默认为 `0`。
 - **返回值：**
-  - 动画时长，单位秒
+  - 是否设置成功；动画不存在时为 `false`
 
 ### `setBackground(background?: IBackground | string, immediatelyRender?: boolean): Promise<void>` {#setBackground}
 > 设置画布背景
@@ -279,12 +304,12 @@ type IBonePosition = {
   - `slotName`: 插槽名称。
 
 ### `updateConfig(config: IUpdateConfig): void` {#updateConfig}
-> 动态更新配置项，如`customScale`、`premultipliedAlpha`。
+> 动态更新配置项，如 `customScale`、`premultipliedAlpha`、`positionOffset`。
 - **参数：**
   - `config`: 要更新的配置项。
 - **类型：**
 ```ts
-type IUpdateConfig = Pick<ISpineConfig, 'customScale' | 'premultipliedAlpha'>
+type IUpdateConfig = Pick<ISpineConfig, 'customScale' | 'premultipliedAlpha' | 'positionOffset'>
 ```
 
 ### `clear(): void` {#clear}

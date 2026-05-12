@@ -15,7 +15,9 @@ export default [
     items: [
       { text: 'gl', link: '/api/advanced-usage#gl' },
       { text: 'htmlCanvas', link: '/api/advanced-usage#htmlCanvas' },
+      { text: 'dpr', link: '/api/advanced-usage#dpr' },
       { text: 'assetManager', link: '/api/advanced-usage#assetManager' },
+      { text: 'isDisposed', link: '/api/advanced-usage#isDisposed' },
     ]
   },
   {
@@ -24,6 +26,8 @@ export default [
     collapsed: true,
     items: [
       { text: 'loadSpine', link: '/api/advanced-usage#loadSpine' },
+      { text: 'loadTexture', link: '/api/advanced-usage#loadTexture' },
+      { text: 'removeTexture', link: '/api/advanced-usage#removeTexture' },
       { text: 'playAnimation', link: '/api/advanced-usage#playAnimation' },
       { text: 'getAnimationName', link: '/api/advanced-usage#getAnimationName' },
       { text: 'getAnimationState', link: '/api/advanced-usage#getAnimationState' },

@@ -20,6 +20,9 @@ export default [
         text: 'htmlCanvas', link: '/api/basic-usage#htmlCanvas'
       },
       {
+        text: 'dpr', link: '/api/basic-usage#dpr'
+      },
+      {
         text: 'spineVersion', link: '/api/basic-usage#spineVersion'
       },
       {
@@ -46,6 +49,9 @@ export default [
       {
         text: 'isPaused', link: '/api/basic-usage#isPaused'
       },
+      {
+        text: 'isDisposed', link: '/api/basic-usage#isDisposed'
+      },
     ]
   },
   {
@@ -55,6 +61,15 @@ export default [
     items: [
       {
         text: 'loadSpine', link: '/api/basic-usage#loadSpine'
+      },
+      {
+        text: 'setDpr', link: '/api/basic-usage#setDpr'
+      },
+      {
+        text: 'loadTexture', link: '/api/basic-usage#loadTexture'
+      },
+      {
+        text: 'removeTexture', link: '/api/basic-usage#removeTexture'
       },
       {
         text: 'playAnimation', link: '/api/basic-usage#playAnimation'

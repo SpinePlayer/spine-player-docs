@@ -14,7 +14,7 @@ hero:
       link: /api/basic-usage.html
     - theme: alt
       text: 查看演示平台
-      link: https://todo.com/spine/
+      link: https://spineplayer.github.io/spine-playground/
 
 features:
   - title: 双渲染引擎
@@ -23,6 +23,8 @@ features:
     details: 提供了普通方式播放、Vue组件式播放、多动画播放管理等多种使用方式以适应开发者不同应用的场景。
   - title: 丰富的 API
     details: 提供spine官方支持的全面播放控制，如动画切换、皮肤和插槽更换等。
+  - title: 纹理压缩
+    details: 支持 ASTC 格式的 KTX2 纹理，可与图集搭配使用以降低带宽与显存占用。
   - title: 支持Shader滤镜
     details: 内置常用滤镜效果，同时支持自定义FragmentShader代码传入。
   - title: 更容易上手

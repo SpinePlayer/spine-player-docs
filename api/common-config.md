@@ -16,6 +16,7 @@
 | `renderFirstScreen` | `boolean` | `false` | `autoPlay` 为 `false` 时，是否渲染首帧。 |
 | `cleanAssetsCache` | `boolean` | `false` | 加载新动画前是否清除旧资源缓存。 |
 | `uniBlendMode` | `boolean` | `false` | 是否开启统一的标准混合模式以优化性能。 |
+| `positionOffset` | `{ x?: string \| number; y?: string \| number }` | - | 动画在画布上的位置偏移。`x` / `y` 可为数字（CSS 像素）或带 `%` 的字符串，相对画布宽高换算；正方向为 **x 向右、y 向上**。 |
 | `assets` | `object` | - | **必需**，资源配置对象。 |
 | `hooks` | `object` | - | 回调函数钩子。 |
 | `filters` | `ISpineFilters` | - | 滤镜配置。 |

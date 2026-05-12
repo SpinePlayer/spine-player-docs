@@ -55,7 +55,7 @@ manager.disposeAll();
 | 选项 | 类型 | 描述 |
 | --- | --- | --- |
 | `background?` | `IBackground \| string;` | 背景配置，支持颜色或图片url |
-| `onUpdate?` | `(drawCall?: number) => void` | 渲染更新时的回调，会传递 `drawCall` 数量。 |
+| `onUpdate?` | `(time: TimeKeeper, drawCall?: number) => void` | 每帧渲染回调；与 `SpinePlayer` 一致，会传入 `TimeKeeper` 与（WebGL 下）`drawCall`。 |
 
 
 ## 属性 {#attrs}
@@ -68,9 +68,18 @@ manager.disposeAll();
 - **类型：`HTMLCanvasElement`**
 - **描述：播放器使用的 Canvas 元素**
 
+### `dpr` {#dpr}
+- **类型：`number`**
+- **描述：当前画布设备像素比。可直接赋值 `manager.dpr = x` 以调整离屏分辨率（无单独 `setDpr` 方法）。**
+
 ### `assetManager` {#assetManager}
 - **类型：`AssetManager`**
 - **描述：资源管理器实例**
+
+### `isDisposed` {#isDisposed}
+- **类型：`boolean`**
+- **描述：管理器是否已调用 `disposeAll` 完成销毁**
+
 
 ## 方法 {#methods}
 
@@ -83,9 +92,16 @@ manager.disposeAll();
 interface ISpineMangeConfig extends Omit<ISpineConfig, 'customScale'> {
   uuid: string; // spine动画的唯一ID
   bound?: IBound; // 自定义边界设置
+  zIndex?: number; // 层级，默认 0
 }
 ```
 请参考 [ISpineConfig](./common-config.md)
+
+### `loadTexture(texture: string | Record<string, string>): Promise<void>` {#loadTexture}
+> 加载额外纹理到共享 `AssetManager`，供多实例插槽替换等使用。
+
+### `removeTexture(textureKey: string): void` {#removeTexture}
+> 从资源管理器中移除指定纹理。
 
 ### `playAnimation(uuid: string, options?: IOptions): void` {#playAnimation}
 > 播放指定实例的动画。
@@ -155,7 +171,7 @@ interface IOptions {
   - `timeScale`: 时间缩放系数
 
 ### `setMix(uuid: string, mix: number): void` {#setMix}
-> 隐藏指定动画
+> 设置指定实例动画状态机的默认过渡混合时间。
 - **参数：**
   - `uuid`: spine唯一ID
   - `mix`: 混合时间（秒）
@@ -278,13 +294,13 @@ type IBonePosition = {
   - `slotName`: 插槽名称
   - `attachmentName`: 附件名称
 
-### `hackTextureBySlotName(uuid: string, slotName: string, textureName: string, size?: { width: number; height: number },): void` {#hackTextureBySlotName}
+### `hackTextureBySlotName(uuid: string, slotName: string, textureName: string, persistent?: boolean): void` {#hackTextureBySlotName}
 > 通过插槽名称替换纹理。
 - **参数：**
   - `uuid`: spine唯一ID
   - `slotName`: 插槽名称
   - `textureName`: 纹理名称（确保已加载的纹理图）
-  - `size`(可选): 附件尺寸
+  - `persistent`(可选): 是否永久保留替换，默认在切换动画后即恢复原来的纹理
 
 ### `changeSkin(uuid: string, skin: string): void` {#changeSkin}
 > 更换指定实例的皮肤。

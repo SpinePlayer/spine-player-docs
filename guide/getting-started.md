@@ -48,17 +48,21 @@ npm i spine-web-player@~4.1
     // 获取容器元素
     const container = document.getElementById('spine-container');
 
-    // 创建 SpinePlayer 实例
-    const player = new SpinePlayer(container);
+    // 创建 SpinePlayer 实例（可选传入渲染类型、背景、帧回调等）
+    const player = new SpinePlayer(container, {
+      type: 'auto', // 'auto' | 'webgl' | 'canvas2d'
+    });
 
     // 加载动画资源并播放
     await player.loadSpine({
       assets: {
-        skel: 'path/to/your/skeleton.json', // 骨骼文件
-        atlas: 'path/to/your/skeleton.atlas' // 图集文件
+        skel: 'path/to/your/skeleton.json', // 骨骼文件，亦支持 .skel
+        atlas: 'path/to/your/skeleton.atlas', // 图集文件
+        useKTX2: false,
       },
       animationName: 'idle', // 要播放的动画名称
-      loop: true // 是否循环
+      loop: true, // 是否循环
+      autoPlay: true, // 加载完成后是否自动播放，默认 true
     });
     ```
 
